@@ -4,18 +4,27 @@
  * ===================================
  * Run:  php php_curl.php
  * Requires: PHP 7.4+ with cURL extension enabled
+ *
+ * Point it at another OpenAI-compatible server with:
+ *   OMNIROUTE_BASE_URL  (default: http://localhost:20128)
+ *   OMNIROUTE_API_KEY   (default: dummy-key)
+ *   OMNIROUTE_MODEL     (default: auto)
  */
 
 // Your local OmniRoute server — started with: npx omniroute
-$api_url = "http://localhost:20128/v1/chat/completions";
+$base_url = rtrim(getenv("OMNIROUTE_BASE_URL") ?: "http://localhost:20128", "/");
+$api_root = substr($base_url, -3) === "/v1" ? $base_url : $base_url . "/v1";
+$api_url = $api_root . "/chat/completions";
+$api_key = getenv("OMNIROUTE_API_KEY") ?: "dummy-key";
+$model = getenv("OMNIROUTE_MODEL") ?: "auto";
 
 $headers = [
     "Content-Type: application/json",
-    "Authorization: Bearer dummy-key", // Any string works for free/keyless providers
+    "Authorization: Bearer " . $api_key,
 ];
 
 $data = [
-    "model"    => "auto", // Zero-config routing, works out of the box — no sign-up needed
+    "model"    => $model,
     "stream"   => false,
     "messages" => [
         ["role" => "user", "content" => "Hello! What can you do?"],
